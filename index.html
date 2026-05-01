@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Generator Pro — Free Identity Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #04080f;
+  --surface:   rgba(255,255,255,0.035);
+  --surface2:  rgba(255,255,255,0.06);
+  --border:    rgba(255,255,255,0.08);
+  --border2:   rgba(255,255,255,0.14);
+  --text:      #eef2ff;
+  --muted:     #5a6a8a;
+  --muted2:    #8899bb;
+  --cyan:      #2ef8c8;
+  --purple:    #7c5fff;
+  --pink:      #f050c8;
+  --yellow:    #ffd454;
+  --green:     #22c97a;
+  --red:       #ff5050;
+  --glow-c:    rgba(46,248,200,0.18);
+  --radius:    20px;
+  --radius-sm: 12px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* BG */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.aurora{position:fixed;border-radius:50%;filter:blur(110px);z-index:0;pointer-events:none;}
+.a1{width:700px;height:700px;background:radial-gradient(circle,rgba(46,248,200,.10),transparent 70%);top:-250px;left:-200px;animation:drift 20s ease-in-out infinite;}
+.a2{width:600px;height:600px;background:radial-gradient(circle,rgba(124,95,255,.13),transparent 70%);top:30%;right:-150px;animation:drift 24s ease-in-out infinite -8s;}
+.a3{width:450px;height:450px;background:radial-gradient(circle,rgba(240,80,200,.08),transparent 70%);bottom:5%;left:15%;animation:drift 18s ease-in-out infinite -14s;}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(50px,-40px) scale(1.06);}66%{transform:translate(-30px,50px) scale(0.95);}}
+body::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");opacity:.03;}
+
+/* LAYOUT */
+.page{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:0 18px 100px;}
+
+/* HEADER */
+header{display:flex;align-items:center;justify-content:space-between;padding:28px 0 16px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 22px rgba(46,248,200,.3);}
+.logo-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.5px;}
+.logo-name span{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hdr-right{display:flex;align-items:center;gap:8px;}
+.badge{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--cyan);background:rgba(46,248,200,.1);border:1px solid rgba(46,248,200,.2);padding:5px 12px;border-radius:50px;}
+.free-badge{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);background:rgba(34,201,122,.1);border:1px solid rgba(34,201,122,.25);padding:5px 12px;border-radius:50px;}
+
+/* HERO */
+.hero{text-align:center;padding:24px 0 32px;}
+.hero h1{font-family:'Syne',sans-serif;font-size:clamp(28px,5.5vw,50px);font-weight:800;letter-spacing:-1.5px;line-height:1.08;}
+.hero h1 .g{background:linear-gradient(135deg,var(--cyan) 0%,var(--purple) 50%,var(--pink) 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gshift 4s ease infinite;}
+@keyframes gshift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.hero-sub{margin-top:10px;font-size:13px;color:var(--muted2);display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;}
+
+/* GLASS */
+.glass{background:var(--surface);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid var(--border);border-radius:var(--radius);}
+.glass2{background:var(--surface2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--border2);border-radius:var(--radius-sm);}
+
+/* SEC LABEL */
+.sec-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:11px;}
+
+/* CTRL CARD */
+.ctrl-card{padding:26px 26px 30px;margin-bottom:20px;position:relative;overflow:hidden;}
+.ctrl-card::before{content:'';position:absolute;top:-1px;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4;}
+
+/* CHIPS */
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;}
+.chip{padding:8px 16px;border-radius:50px;border:1px solid var(--border2);background:transparent;color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s ease;display:flex;align-items:center;gap:6px;}
+.chip:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(46,248,200,.06);}
+.chip.active{background:linear-gradient(135deg,rgba(46,248,200,.18),rgba(124,95,255,.18));border-color:var(--cyan);color:var(--text);box-shadow:0 0 16px rgba(46,248,200,.15);}
+.chip.active .cdot{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--muted);transition:all .2s;flex-shrink:0;}
+
+/* FILTERS */
+.filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-bottom:20px;}
+.filter-group label{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px;}
+.btn-group{display:flex;flex-wrap:wrap;gap:6px;}
+.bf{padding:7px 12px;border-radius:8px;border:1px solid var(--border2);background:transparent;color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .18s ease;}
+.bf:hover{border-color:var(--purple);color:var(--text);}
+.bf.active{background:rgba(124,95,255,.2);border-color:var(--purple);color:var(--text);box-shadow:0 0 12px rgba(124,95,255,.2);}
+
+/* COUNT */
+.count-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:22px;}
+.count-label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+.count-btns{display:flex;gap:6px;}
+.bc{width:44px;height:36px;border-radius:9px;border:1px solid var(--border2);background:transparent;color:var(--muted2);font-family:'Syne',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .18s ease;}
+.bc:hover{border-color:var(--cyan);color:var(--cyan);}
+.bc.active{background:rgba(46,248,200,.15);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(46,248,200,.18);}
+
+/* VIEW TOGGLE */
+.vt{display:flex;gap:6px;margin-left:auto;}
+.bv{width:36px;height:36px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:15px;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;}
+.bv.active{border-color:var(--purple);color:var(--purple);background:rgba(124,95,255,.12);}
+
+/* GEN BUTTON */
+.btn-gen{width:100%;padding:17px 32px;border:none;border-radius:14px;font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.3px;color:#fff;cursor:pointer;overflow:hidden;outline:none;position:relative;background:linear-gradient(135deg,#1af7c0 0%,#7c5fff 50%,#f050c8 100%);background-size:200% 200%;animation:btnGrad 5s ease infinite;box-shadow:0 8px 40px rgba(46,248,200,.22),0 0 0 1px rgba(255,255,255,.08) inset;transition:transform .2s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;}
+@keyframes btnGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.btn-gen::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%);}
+.btn-gen:hover{transform:translateY(-3px) scale(1.01);box-shadow:0 16px 50px rgba(46,248,200,.32);}
+.btn-gen:active{transform:scale(.99);}
+.btn-gen.loading{pointer-events:none;}
+.btn-inner{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;}
+.rocket{font-size:20px;transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+.btn-gen:hover .rocket{transform:translateY(-5px) rotate(-20deg);}
+.btn-gen.loading .rocket{animation:rl .5s ease forwards;}
+@keyframes rl{to{transform:translateY(-30px) rotate(-30deg);opacity:0}}
+.spinner{display:none;width:20px;height:20px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;}
+.btn-gen.loading .spinner{display:block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* RESULTS */
+.results-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.rc{font-size:12px;color:var(--muted2);font-weight:500;}
+.rc strong{color:var(--cyan);font-family:'Syne',sans-serif;}
+.rg{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));}
+.rl{display:flex;flex-direction:column;gap:12px;}
+
+/* ID CARD */
+.id-card{padding:22px 22px 18px;position:relative;overflow:hidden;transition:transform .3s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .25s;opacity:0;transform:translateY(20px);animation:cardIn .45s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes cardIn{to{opacity:1;transform:translateY(0)}}
+.id-card::before{content:'';position:absolute;top:-1px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.14),transparent);}
+.id-card:hover{transform:translateY(-4px);border-color:rgba(46,248,200,.3);box-shadow:0 18px 50px rgba(0,0,0,.4),0 0 50px var(--glow-c);}
+
+.card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.card-tag{font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:700;display:flex;align-items:center;gap:5px;}
+.tdot{width:5px;height:5px;border-radius:50%;animation:tp 2s ease-in-out infinite;}
+@keyframes tp{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.card-num{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--muted);background:rgba(255,255,255,.05);padding:3px 8px;border-radius:6px;}
+
+.field{margin-bottom:10px;}
+.fl{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:3px;}
+.fv{font-family:'Syne',sans-serif;font-weight:700;word-break:break-all;line-height:1.2;}
+.fv-name{font-size:clamp(18px,3.5vw,26px);background:linear-gradient(135deg,#fff,#c0d4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.fv-user{font-size:clamp(14px,2.8vw,20px);background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.fv-email{font-size:12px;color:var(--muted2);font-family:'DM Sans',sans-serif;font-weight:500;}
+.fv-phone{font-size:13px;color:var(--yellow);font-family:'DM Sans',sans-serif;font-weight:500;}
+.fv-dob{font-size:12px;color:var(--muted2);font-family:'DM Sans',sans-serif;}
+
+.fr{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.bcf{
+  flex-shrink:0;
+  min-width:72px;
+  min-height:44px;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid var(--border2);
+  background:rgba(255,255,255,.04);
+  color:var(--muted2);
+  font-size:12px;
+  font-family:'DM Sans',sans-serif;
+  font-weight:700;
+  cursor:pointer;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, border-color .2s, background .2s, color .2s;
+  white-space:nowrap;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  letter-spacing:.3px;
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+}
+.bcf:hover{
+  border-color:var(--cyan);
+  color:var(--cyan);
+  background:rgba(46,248,200,.1);
+  box-shadow:0 0 14px rgba(46,248,200,.2);
+  transform:translateY(-1px) scale(1.04);
+}
+.bcf:active{transform:scale(.96);}
+.bcf.ok{
+  border-color:var(--green);
+  color:var(--green);
+  background:rgba(34,201,122,.12);
+  box-shadow:0 0 12px rgba(34,201,122,.2);
+  transform:scale(1.02);
+}
+
+.bca{width:100%;margin-top:12px;padding:9px;border-radius:10px;border:1px solid var(--border2);background:rgba(255,255,255,.04);color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px;}
+.bca:hover{border-color:var(--purple);color:var(--purple);background:rgba(124,95,255,.08);}
+
+/* HISTORY */
+.hw{margin-top:32px;}
+.hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ht{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.bch{font-size:11px;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:8px;padding:5px 12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;}
+.bch:hover{border-color:var(--red);color:var(--red);}
+.hlist{display:flex;flex-direction:column;gap:8px;}
+.hi{padding:11px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;transition:border-color .2s;}
+.hi:hover{border-color:var(--border2);}
+.hi-name{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;}
+.hi-user{font-size:12px;color:var(--cyan);margin-top:1px;}
+.hi-meta{font-size:10px;color:var(--muted);margin-top:2px;}
+.hi-cp{flex-shrink:0;font-size:11px;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:7px;padding:4px 10px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .18s;}
+.hi-cp:hover{border-color:var(--cyan);color:var(--cyan);}
+
+/* CONFETTI */
+.cp{position:fixed;top:0;pointer-events:none;z-index:9999;animation:cf 1.4s ease-in forwards;}
+@keyframes cf{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1;}80%{opacity:1;}100%{transform:translateY(100vh) rotate(720deg) scale(.3);opacity:0;}}
+
+/* TOAST */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(120px);background:rgba(8,16,28,.92);backdrop-filter:blur(20px);border:1px solid rgba(46,248,200,.28);color:var(--text);padding:12px 22px;border-radius:50px;font-size:13px;font-weight:500;z-index:9998;transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s;opacity:0;display:flex;align-items:center;gap:9px;white-space:nowrap;box-shadow:0 8px 40px rgba(0,0,0,.5),0 0 28px rgba(46,248,200,.12);}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.ti{width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--purple));display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+
+footer{text-align:center;padding:40px 0 10px;color:rgba(90,106,138,.45);font-size:12px;letter-spacing:.5px;}
+
+/* RESPONSIVE */
+@media(max-width:600px){
+  header{padding:16px 0 12px;}
+  .hero{padding:18px 0 24px;}
+  .ctrl-card{padding:18px 14px 22px;}
+  .filters-grid{grid-template-columns:1fr;}
+  .rg{grid-template-columns:1fr;}
+  .hdr-right .badge{display:none;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div class="aurora a1"></div>
+<div class="aurora a2"></div>
+<div class="aurora a3"></div>
+
+<div class="page">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🌐</div>
+      <div class="logo-name"><span>Global</span> Generator Pro</div>
+    </div>
+    <div class="hdr-right">
+      <div class="free-badge">100% Free</div>
+      <div class="badge">2026</div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <div class="hero">
+    <h1><span class="g">Global ID's</span> Generator</h1>
+    <div class="hero-sub">
+      <span>🎮 Gamer</span>
+      <span>📱 Social Media</span>
+      <span>💼 Professional</span>
+      <span>🌍 Multi-Region</span>
+      <span>♾️ Unlimited Free</span>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="glass ctrl-card">
+
+    <!-- REGION CHIPS -->
+    <div class="sec-label">🌍 Select Region (multi-select)</div>
+    <div class="chip-row" id="regionChips">
+      <div class="chip active" data-region="south-asia" onclick="toggleChip(this)"><div class="cdot"></div>🌏 South Asia</div>
+      <div class="chip" data-region="east-asia" onclick="toggleChip(this)"><div class="cdot"></div>🗾 East Asia</div>
+      <div class="chip" data-region="middle-east" onclick="toggleChip(this)"><div class="cdot"></div>🕌 Middle East</div>
+      <div class="chip" data-region="western" onclick="toggleChip(this)"><div class="cdot"></div>🗽 Western</div>
+      <div class="chip" data-region="latin" onclick="toggleChip(this)"><div class="cdot"></div>🌎 Latin America</div>
+      <div class="chip" data-region="global" onclick="toggleChip(this)"><div class="cdot"></div>🎲 Global Random</div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label>⚧ Gender</label>
+        <div class="btn-group" id="gF">
+          <button class="bf active" data-val="male" onclick="setF('gender',this)">♂ Male</button>
+          <button class="bf" data-val="female" onclick="setF('gender',this)">♀ Female</button>
+          <button class="bf" data-val="random" onclick="setF('gender',this)">🎲 Random</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>✨ Name Style</label>
+        <div class="btn-group" id="nsF">
+          <button class="bf active" data-val="modern" onclick="setF('nameStyle',this)">Modern</button>
+          <button class="bf" data-val="traditional" onclick="setF('nameStyle',this)">Traditional</button>
+          <button class="bf" data-val="gamer" onclick="setF('nameStyle',this)">🎮 Gamer</button>
+          <button class="bf" data-val="muslim" onclick="setF('nameStyle',this)">☪️ Muslim</button>
+          <button class="bf" data-val="fantasy" onclick="setF('nameStyle',this)">🧙 Fantasy</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label>@ Username Style</label>
+        <div class="btn-group" id="usF">
+          <button class="bf active" data-val="underscore" onclick="setF('userStyle',this)">With _</button>
+          <button class="bf" data-val="numbers" onclick="setF('userStyle',this)">Numbers</button>
+          <button class="bf" data-val="gamer" onclick="setF('userStyle',this)">🎮 Gamer</button>
+          <button class="bf" data-val="pro" onclick="setF('userStyle',this)">💼 Pro</button>
+          <button class="bf" data-val="leet" onclick="setF('userStyle',this)">L33T</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COUNT + VIEW -->
+    <div class="count-row">
+      <div class="count-label">Generate</div>
+      <div class="count-btns" id="cntBtns">
+        <button class="bc active" data-val="1" onclick="setCnt(this)">1</button>
+        <button class="bc" data-val="5" onclick="setCnt(this)">5</button>
+        <button class="bc" data-val="10" onclick="setCnt(this)">10</button>
+        <button class="bc" data-val="20" onclick="setCnt(this)">20</button>
+      </div>
+      <div style="color:var(--muted);font-size:12px;">identities</div>
+      <div class="vt">
+        <button class="bv active" id="vGrid" onclick="setView('grid')" title="Grid">⊞</button>
+        <button class="bv" id="vList" onclick="setView('list')" title="List">☰</button>
+      </div>
+    </div>
+
+    <!-- GENERATE -->
+    <button class="btn-gen" id="genBtn" onclick="generate()">
+      <div class="btn-inner">
+        <div class="spinner"></div>
+        <span class="rocket">🚀</span>
+        <span id="btnTxt">Generate Identity</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="resultsArea"></div>
+
+  <!-- HISTORY -->
+  <div class="hw" id="hw" style="display:none">
+    <div class="hh">
+      <div class="ht">🕐 Recent History <span style="font-size:11px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;">(last 10)</span></div>
+      <button class="bch" onclick="clearHist()">🗑 Clear</button>
+    </div>
+    <div class="hlist" id="hlist"></div>
+  </div>
+
+</div>
+
+<div id="toast"><div class="ti">✓</div><span id="toastMsg">Copied!</span></div>
+<footer>HELLO EVERYONE Use entirely at your own risk</footer>
+
+<script>
+/* ── CANVAS (30 FPS cap) ── */
+const cv=document.getElementById('bg-canvas'),cx=cv.getContext('2d');
+let W,H,pts=[];
+function rsz(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+rsz();addEventListener('resize',rsz);
+function mkP(){pts=[];const n=Math.min(Math.floor(W*H/12000),120);for(let i=0;i<n;i++)pts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.3,vx:(Math.random()-.5)*.15,vy:(Math.random()-.5)*.15,a:Math.random()*.5+.1,fl:Math.random()*Math.PI*2,fs:Math.random()*.02+.004});}
+mkP();addEventListener('resize',mkP);
+// 30 FPS cap: only render if 33ms have passed since last frame
+let _lastFrame=0;
+function drawP(ts){
+  requestAnimationFrame(drawP);
+  if(ts-_lastFrame<33)return; // skip if <33ms (30fps)
+  _lastFrame=ts;
+  cx.clearRect(0,0,W,H);
+  pts.forEach(p=>{p.fl+=p.fs;cx.beginPath();cx.arc(p.x,p.y,p.r,0,Math.PI*2);cx.fillStyle=`rgba(160,210,255,${p.a*(0.55+0.45*Math.sin(p.fl))})`;cx.fill();p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;});
+}
+requestAnimationFrame(drawP);
+
+/* ── STATE ── */
+const st={region:['south-asia'],gender:'male',nameStyle:'modern',userStyle:'underscore',count:1,view:'grid'};
+
+/* ── DATA ── */
+const DATA={
+  'south-asia':{label:'South Asia',flag:'🌏',
+    // Bangladesh real: +880 1[3-9]XXXXXXXX
+    ph:['+880 13########','+880 14########','+880 15########','+880 16########','+880 17########','+880 18########','+880 19########','+91 9#########','+92 3##-#######'],
+    male:{
+      modern:{first:['Aryan','Zayan','Nabil','Raihan','Siam','Abir','Farhan','Tanvir','Dev','Kabir','Ishan','Vivaan','Raiyan','Zain'],last:['Ahmed','Hossain','Khan','Islam','Sharma','Patel','Singh','Verma','Rahman','Chowdhury','Miah','Rao']},
+      traditional:{first:['Abdul','Mohammed','Ramesh','Suresh','Gopal','Bikash','Jahangir','Mofiz','Rafiqul','Sirajul'],last:['Miah','Mondal','Sarkar','Das','Biswas','Alam','Haque','Talukdar']},
+      gamer:{first:['NightAbir','GhostFarhan','CyberRaj','StormZayan','ShadowKabir','VoidDev','PhantomSiam','KillerBoy','SnipeZain','XGhostNabil'],last:['X','GG','Pro','FF','OP','999','YT','Boss']},
+      muslim:{first:['Abdullah','Omar','Hamza','Yusuf','Ibrahim','Bilal','Umar','Tariq','Sufyan','Zakariya','Musa','Isa','Idris','Harun'],last:['Al-Hossain','Al-Islam','Ansari','Siddiqui','Khan','Sheikh','Qureshi','Chowdhury']},
+      fantasy:{first:['Zephyr','Aiden','Caelum','Orion','Dorian','Erevan','Thalion','Sylvan','Aldric','Theron'],last:['Stormrider','Moonwhisper','Dawnblade','Ashforge','Silverwind','Blackthorn','Ironforge']},
+    },
+    female:{
+      modern:{first:['Anaya','Zara','Mira','Sadia','Nusrat','Farhana','Tania','Lamia','Anika','Riya','Diya','Ishani','Priya','Meera'],last:['Ahmed','Islam','Khan','Akter','Khatun','Jahan','Patel','Sharma','Das','Gupta']},
+      traditional:{first:['Fatema','Rahela','Sumaiya','Shefali','Rina','Meena','Ayasha','Minara','Rekha','Parveen'],last:['Begum','Khatun','Devi','Kumari','Banu','Mondal','Sarkar']},
+      gamer:{first:['NightZara','GhostAnaya','CyberMira','StormRiya','ShadowDiya','QueenSadia','VoidMeera','XGirlPriya'],last:['X','GG','Queen','Pro','FF','OP','YT']},
+      muslim:{first:['Fatima','Ayesha','Maryam','Khadijah','Zainab','Hafsa','Ruqayyah','Safiyya','Asiya','Aisha','Hawa','Ramlah'],last:['Al-Islam','Begum','Khatun','Al-Rashid','Siddiqui','Qureshi']},
+      fantasy:{first:['Lyra','Elara','Seraphina','Aelindra','Callista','Nimue','Thessaly','Evaine','Isolde','Viviane'],last:['Moonwhisper','Starweave','Dawnrose','Ashford','Silverlight','Stormweave']},
+    }
+  },
+  'east-asia':{label:'East Asia',flag:'🗾',ph:['+81 90-####-####','+82 10-####-####','+86 138-####-####'],
+    male:{
+      modern:{first:['Haruto','Yuto','Ren','Kaito','Min-jun','Ji-ho','Wei','Chen','Rui','Sora','Haru','Sota','Ryota'],last:['Sato','Suzuki','Kim','Lee','Park','Wang','Li','Nakamura','Tanaka','Kobayashi']},
+      traditional:{first:['Hiroshi','Kenji','Yoshio','Masao','Dong-hyun','Sang-wook','Bao','Guang'],last:['Yamamoto','Watanabe','Jung','Choi','Zhang','Liu','Huang']},
+      gamer:{first:['NightHaruto','CyberRen','ShadowKai','GhostMinjun','StormWei','KillerSora','XBoyRyota'],last:['Pro','GG','X','99','ZZ','Boss','FF']},
+      muslim:{first:['Hamza','Omar','Bilal','Yusuf','Ibrahim','Tariq'],last:['Kim','Chen','Wang','Sato','Lee','Park']},
+      fantasy:{first:['Ryuu','Kaze','Tsuki','Hoshi','Raijin','Fujin','Tsubasa','Kumo'],last:['Shadowstrike','Moonblade','Stormfang','Thunderclaw','Nightfall']},
+    },
+    female:{
+      modern:{first:['Yui','Mei','Aoi','Hana','Soo-yeon','Ji-yeon','Xiao','Lin','Ying','Sakura','Nana','Rin','Mio'],last:['Tanaka','Ito','Kim','Park','Lee','Wang','Chen','Nakajima','Watanabe']},
+      traditional:{first:['Noriko','Kimiko','Yoko','Seung-hee','Bo-kyung','Mei-ling'],last:['Yamamoto','Watanabe','Shin','Han','Zhao','Wu']},
+      gamer:{first:['NightYui','CyberMei','ShadowAoi','GhostHana','QueenSakura','XGirlMio'],last:['Pro','GG','Queen','X','ZZ','YT']},
+      muslim:{first:['Fatima','Maryam','Ayesha','Zainab','Hafsa','Leila'],last:['Kim','Chen','Wang','Sato','Lee','Park']},
+      fantasy:{first:['Tsuki','Hoshi','Kiri','Yume','Kasumi','Mizuki','Hikari','Sora'],last:['Moonwhisper','Stardawn','Silverblossom','Dreamweave','Skyfall']},
+    }
+  },
+  'middle-east':{label:'Middle East',flag:'🕌',ph:['+966 5##-######','+971 50-###-####','+20 10-####-####'],
+    male:{
+      modern:{first:['Omar','Zaid','Faris','Khalid','Yousef','Hamdan','Rayan','Tariq','Sultan','Nawaf'],last:['Al-Rashid','Mansour','Al-Farsi','Bakir','Al-Ghamdi','Qureshi','Al-Otaibi']},
+      traditional:{first:['Mohammed','Abdul','Abdulrahman','Abdulaziz','Saleh','Nasser','Suleiman'],last:['Al-Said','Al-Hamdan','Al-Otaibi','Al-Zahrani','Al-Harbi']},
+      gamer:{first:['NightOmar','CyberZaid','ShadowFaris','GhostKhalid','StormRayan','KillerSultan'],last:['Pro','GG','X','99','Boss','OP']},
+      muslim:{first:['Abdullah','Muhammad','Ibrahim','Ismail','Idris','Yunus','Harun','Sulayman','Musa','Dawud'],last:['Al-Rashid','Al-Islam','Al-Amin','Al-Sadiq','Siddiqui','Al-Qureshi']},
+      fantasy:{first:['Azar','Khaleel','Sandoq','Darius','Jamsheed','Rustam','Sinbad'],last:['Al-Noor','Al-Asr','Shaheen','Al-Badr','Al-Falak']},
+    },
+    female:{
+      modern:{first:['Layla','Sara','Nora','Hala','Reem','Dana','Lana','Dina','Shams','Hessa'],last:['Al-Said','Hashim','Saleh','Mansour','Al-Rashid','Al-Farsi']},
+      traditional:{first:['Fatima','Ayesha','Mariam','Zainab','Khadijah','Ruqayyah','Safiyya'],last:['Al-Hamdan','Al-Ghamdi','Al-Otaibi','Qutub','Al-Zahrani']},
+      gamer:{first:['NightLayla','CyberSara','ShadowNora','QueenReem','XGirlHessa'],last:['Pro','GG','Queen','X','OP']},
+      muslim:{first:['Fatima','Maryam','Khadijah','Ayesha','Hafsa','Safiyya','Asiya','Zainab','Hawa','Ramlah'],last:['Al-Islam','Al-Rashid','Al-Amin','Siddiqui','Qureshi']},
+      fantasy:{first:['Yasmin','Laila','Scheherazade','Zara','Shaheen','Azeeza','Darya'],last:['Al-Noor','Shaheen','Al-Badr','Al-Asr','Al-Falak']},
+    }
+  },
+  'western':{label:'Western',flag:'🗽',
+    // USA state area codes: CA(213,310,415), TX(214,512,713), NY(212,718,929), FL(305,407,786)
+    ph:['+1 (213) ###-####','+1 (310) ###-####','+1 (415) ###-####','+1 (214) ###-####','+1 (512) ###-####','+1 (713) ###-####','+1 (212) ###-####','+1 (718) ###-####','+1 (305) ###-####','+44 7###-######','+49 1##-########'],
+    male:{
+      modern:{first:['Oliver','Noah','Ethan','Liam','Mason','Logan','Lucas','Elias','Felix','Leon','Jack','Ryan','Finn'],last:['Smith','Johnson','Williams','Brown','Jones','Miller','Taylor','Anderson','Wilson','Moore']},
+      traditional:{first:['William','George','Charles','Edward','Henry','Frederick','Albert','Thomas','Arthur'],last:['Windsor','Churchill','Lancaster','York','Essex','Kent','Pemberton']},
+      gamer:{first:['NightOliver','CyberNoah','GhostEthan','ShadowLiam','StormMason','KillerLogan','XBoyFinn'],last:['Gaming','Pro','GG','X','99','YT','Boss']},
+      muslim:{first:['Omar','Hamza','Ibrahim','Yousef','Bilal','Tariq','Suleiman','Musa'],last:['Smith','Johnson','Williams','Ahmed','Hassan','Khan']},
+      fantasy:{first:['Aldric','Theron','Caelum','Dorian','Evander','Gideon','Roland','Tristan','Gareth'],last:['Ashford','Blackwood','Stormcrow','Ironforge','Ravenswood','Whitmore']},
+    },
+    female:{
+      modern:{first:['Olivia','Emma','Ava','Sophia','Mia','Charlotte','Amelia','Harper','Luna','Zoe','Lily','Grace'],last:['Smith','Brown','Taylor','Wilson','Davies','Evans','Roberts','Johnson','Thompson']},
+      traditional:{first:['Elizabeth','Victoria','Margaret','Dorothy','Beatrice','Constance','Eleanor'],last:['Windsor','Lancaster','Pemberton','Ashworth','Cavendish','Hartley']},
+      gamer:{first:['NightOlivia','CyberEmma','GhostAva','ShadowSophia','QueenLuna','XGirlZoe'],last:['Gaming','Pro','GG','Queen','ZZ','YT']},
+      muslim:{first:['Amina','Fatima','Maryam','Zainab','Leila','Nadia','Yasmin','Hafsa'],last:['Smith','Brown','Ahmed','Hassan','Williams','Khan']},
+      fantasy:{first:['Seraphina','Lyra','Elara','Callista','Thessaly','Evaine','Isolde','Nimue','Viviane'],last:['Moonwhisper','Ashford','Stormweave','Silverlight','Blackthorn','Whitmore']},
+    }
+  },
+  'latin':{label:'Latin America',flag:'🌎',ph:['+55 11 9####-####','+52 55 ####-####','+54 11 ####-####'],
+    male:{
+      modern:{first:['Gabriel','Lucas','Mateus','Pedro','Rafael','Enzo','Thiago','Mateo','Santiago','Diego','Juan','Carlos'],last:['Silva','Santos','Oliveira','Souza','Costa','García','Martínez','González','Hernández']},
+      traditional:{first:['José','Juan','Carlos','Antonio','Manuel','Roberto','Francisco','Miguel'],last:['Hernández','López','Pérez','Rodríguez','Torres','Gómez','Flores']},
+      gamer:{first:['NightGabriel','CyberMateus','ShadowPedro','GhostThiago','StormDiego','KillerSantiago'],last:['Pro','GG','X','99','BR','Boss']},
+      muslim:{first:['Ibrahim','Omar','Yusuf','Hamza','Bilal','Tariq'],last:['Silva','Santos','García','Martínez','González']},
+      fantasy:{first:['Aztlan','Quetzal','Ixion','Coatl','Tlaloc','Ahau','Xbalanque'],last:['Solares','Fuentes','Cielos','Viento','Llamas','Estrellas']},
+    },
+    female:{
+      modern:{first:['Julia','Sophia','Alice','Laura','Beatriz','Valentina','Camila','Fernanda','Ximena','Daniela','Isabella','Lucia'],last:['Rodrigues','Ferreira','Lima','Carvalho','Gomes','Sánchez','Ramírez','Cruz']},
+      traditional:{first:['María','Carmen','Guadalupe','Rosa','Gloria','Esperanza','Dolores'],last:['Cruz','Reyes','Morales','Gutiérrez','Ortega','Vega']},
+      gamer:{first:['NightJulia','CyberSophia','ShadowAlice','GhostCamila','QueenXimena','XGirlLucia'],last:['Pro','GG','Queen','X','BR','YT']},
+      muslim:{first:['Fatima','Maryam','Zainab','Ayesha','Leila','Amina'],last:['Silva','García','Santos','Martínez','González']},
+      fantasy:{first:['Ixchel','Citlali','Xochitl','Tonatzin','Coatlicue','Chalchi','Mayahuel'],last:['Solares','Fuentes','Cielos','Viento','Estrellas','Llamas']},
+    }
+  },
+  'global':{label:'Global',flag:'🎲',ph:['+## ### ### ####'],
+    male:{modern:{first:['Atlas','Orion','Phoenix','Cyrus','Zane','Calix','Leandro','Milo','Kai','Ren','Zion','Axel'],last:['Storm','Nova','Cross','Vance','Ash','Vale','Grey','Fox','Steel','Blaze']}},
+    female:{modern:{first:['Luna','Nova','Lyra','Zara','Aria','Cleo','Mira','Saya','Thea','Veda','Nyx','Zola'],last:['Storm','Nova','Cross','Vance','Ash','Vale','Grey','Moon','Dawn','Sky']}}
+  }
+};
+// fill missing styles for global & east-asia/latin (all point to modern as fallback)
+['traditional','gamer','muslim','fantasy'].forEach(s=>{
+  DATA.global.male[s]=DATA.global.male.modern;
+  DATA.global.female[s]=DATA.global.female.modern;
+});
+
+const LEET={a:'4',e:'3',i:'1',o:'0',s:'5',t:'7',l:'1',g:'9'};
+const GP=['xX','','NGL_','Pro','Gg','dark_','snipe_','',''];
+const GS=['_Gaming','_YT','_FF','_OP','_Pro','999','_GG','_07',''];
+const EDOM={modern:['gmail.com','outlook.com','icloud.com'],traditional:['gmail.com','yahoo.com','hotmail.com'],gamer:['gmail.com','protonmail.com','tutanota.com'],muslim:['gmail.com','yahoo.com','hotmail.com'],fantasy:['protonmail.com','tutanota.com','gmail.com']};
+
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const leet=s=>s.split('').map(c=>LEET[c.toLowerCase()]||c).join('');
+
+function mkPhone(region){
+  const p=DATA[region]?.ph||['+## ### ### ####'];
+  return rand(p).replace(/#/g,()=>ri(0,9));
+}
+function mkDOB(){
+  const y=ri(1990,2007),m=ri(1,12),d=ri(1,28);
+  return{dob:`${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`,age:new Date().getFullYear()-y};
+}
+function mkUser(f,l,style){
+  const fn=f.toLowerCase().replace(/[^a-z]/g,'');
+  const ln=l.toLowerCase().replace(/[^a-z]/g,'');
+  const n4=ri(1000,9999),n2=ri(10,99);
+  switch(style){
+    case 'underscore': return `${fn}_${ln}${n2}`;
+    case 'numbers':    return `${fn}${ln}${n4}`;
+    case 'gamer':      return `${rand(GP)}${fn}${rand(GS)}`.replace(/^_/,'').replace(/__/,'_');
+    case 'pro':        return `${fn}.${ln}`;
+    case 'leet':       return leet(`${fn}${n2}${ln}`);
+    default:           return `${fn}_${ln}${n2}`;
+  }
+}
+function mkEmail(f,l,ns){
+  // Clean: remove non-alpha, lowercase
+  const fn=f.toLowerCase().replace(/[^a-z]/g,'');
+  const ln=l.toLowerCase().replace(/[^a-z]/g,'');
+  const yr=ri(1990,2007); // birth year style
+  const n2=ri(10,99);
+  const n3=ri(100,999);
+  const dom=rand(EDOM[ns]||EDOM.modern);
+  // Realistic patterns only
+  const patterns=[
+    `${fn}.${ln}@${dom}`,          // john.smith@gmail.com
+    `${fn}${ln}${n2}@${dom}`,      // johnsmith27@gmail.com
+    `${fn}.${ln}${yr}@${dom}`,     // john.smith1998@gmail.com
+    `${fn}_${ln}@${dom}`,          // john_smith@gmail.com
+    `${fn}${yr}@${dom}`,           // john1998@gmail.com
+    `${ln}.${fn}@${dom}`,          // smith.john@gmail.com
+    `${fn}${n3}@${dom}`,           // john247@gmail.com
+  ];
+  return rand(patterns);
+}
+function getPool(region,gender,ns){
+  const rd=DATA[region]; if(!rd)return null;
+  const gd=rd[gender]; if(!gd)return null;
+  return gd[ns]||gd.modern;
+}
+function genOne(regions,gender,ns,us){
+  const region=rand(regions);
+  const rd=DATA[region];
+  const g=gender==='random'?rand(['male','female']):gender;
+  const pool=getPool(region,g,ns); if(!pool)return null;
+  const fn=rand(pool.first),ln=rand(pool.last);
+  const username=mkUser(fn,ln,us);
+  const email=mkEmail(fn,ln,ns);
+  const phone=mkPhone(region);
+  const{dob,age}=mkDOB();
+  return{firstName:fn,lastName:ln,fullName:`${fn} ${ln}`,username,email,phone,dob,age,region:rd.label,flag:rd.flag,gender:g};
+}
+
+/* ── UI CONTROLS ── */
+function toggleChip(el){
+  const r=el.dataset.region;
+  if(r==='global'){
+    document.querySelectorAll('#regionChips .chip').forEach(c=>c.classList.remove('active'));
+    el.classList.add('active'); st.region=['global']; return;
+  }
+  document.querySelector('[data-region="global"]').classList.remove('active');
+  el.classList.toggle('active');
+  const active=[...document.querySelectorAll('#regionChips .chip.active')].map(c=>c.dataset.region);
+  if(!active.length){el.classList.add('active');st.region=[r];return;}
+  st.region=active;
+}
+function setF(type,btn){
+  btn.closest('.btn-group').querySelectorAll('.bf').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); st[type]=btn.dataset.val;
+}
+function setCnt(btn){
+  document.querySelectorAll('#cntBtns .bc').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); st.count=parseInt(btn.dataset.val);
+  document.getElementById('btnTxt').textContent=`Generate ${st.count>1?st.count+' Identities':'Identity'}`;
+}
+let curView='grid';
+function setView(v){
+  curView=v;
+  document.getElementById('vGrid').classList.toggle('active',v==='grid');
+  document.getElementById('vList').classList.toggle('active',v==='list');
+  const c=document.querySelector('#resultsArea .rg, #resultsArea .rl');
+  if(c) c.className=v==='grid'?'rg':'rl';
+}
+
+/* ── RENDER CARD ── */
+function renderCard(d,i){
+  const tc=d.gender==='male'?'#7c5fff':'#f050c8';
+  const fn=d.fullName.replace(/'/g,"\\'").replace(/"/g,'&quot;');
+  const un=d.username.replace(/'/g,"\\'");
+  const em=d.email.replace(/'/g,"\\'");
+  const ph=d.phone.replace(/'/g,"\\'");
+  const db=d.dob.replace(/'/g,"\\'");
+  const cpBtn=(val)=>`<button class="bcf" onclick="cpF(this,'${val}')">📋 Copy</button>`;
+  return`<div class="glass id-card" style="animation-delay:${i*.065}s">
+  <div class="card-top">
+    <div class="card-tag" style="color:${tc}"><div class="tdot" style="background:${tc}"></div>${d.flag} ${d.region} · ${d.gender==='male'?'♂':'♀'}</div>
+    <div class="card-num">#${i+1}</div>
+  </div>
+  <div class="field"><div class="fl">Full Name</div><div class="fr"><div class="fv fv-name">${d.fullName}</div>${cpBtn(fn)}</div></div>
+  <div class="field"><div class="fl">Username</div><div class="fr"><div class="fv fv-user">${d.username}</div>${cpBtn(un)}</div></div>
+  <div class="field"><div class="fl">Email</div><div class="fr"><div class="fv fv-email">${d.email}</div>${cpBtn(em)}</div></div>
+  <div class="field"><div class="fl">Phone</div><div class="fr"><div class="fv fv-phone">${d.phone}</div>${cpBtn(ph)}</div></div>
+  <div class="field"><div class="fl">Birthday · Age</div><div class="fr"><div class="fv fv-dob">${d.dob} · ${d.age} yrs</div>${cpBtn(db)}</div></div>
+  <button class="bca" onclick="cpAll(this,'${fn}','${un}','${em}','${ph}','${db}')">📋 Copy All Info</button>
+</div>`;
+}
+
+/* ── GENERATE ── */
+let total=0;
+function generate(){
+  const btn=document.getElementById('genBtn');
+  btn.classList.add('loading');
+  document.getElementById('btnTxt').textContent='Generating…';
+  setTimeout(()=>{
+    const results=[];
+    for(let i=0;i<st.count;i++){const d=genOne(st.region,st.gender,st.nameStyle,st.userStyle);if(d)results.push(d);}
+    total+=results.length;
+    const area=document.getElementById('resultsArea');
+    area.innerHTML=`<div class="results-hdr"><div class="rc">Generated <strong>${results.length}</strong> identit${results.length===1?'y':'ies'} · Total: <strong>${total}</strong></div><div class="vt"><button class="bv ${curView==='grid'?'active':''}" onclick="setView('grid')">⊞</button><button class="bv ${curView==='list'?'active':''}" onclick="setView('list')">☰</button></div></div><div class="${curView==='grid'?'rg':'rl'}">${results.map((d,i)=>renderCard(d,i)).join('')}</div>`;
+    if(results[0])saveHist(results[0]);
+    btn.classList.remove('loading');
+    document.getElementById('btnTxt').textContent=`Generate ${st.count>1?st.count+' Identities':'Identity'}`;
+    confetti();renderHist();
+  },120);
+}
+
+/* ── COPY ── */
+function clip(t){navigator.clipboard.writeText(t).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);});}
+function toast(m){const t=document.getElementById('toast');document.getElementById('toastMsg').textContent=m;t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(()=>t.classList.remove('show'),2000);}
+function cpF(btn,text){clip(text);btn.textContent='✓ Done';btn.classList.add('ok');setTimeout(()=>{btn.textContent='Copy';btn.classList.remove('ok');},1800);toast('Copied: '+text);}
+function cpAll(btn,n,u,e,p,d){clip(`Name: ${n}\nUsername: ${u}\nEmail: ${e}\nPhone: ${p}\nBirthday: ${d}`);toast('All info copied! 🎉');}
+
+/* ── HISTORY ── */
+let hist=[];
+function saveHist(d){hist.unshift(d);if(hist.length>10)hist.pop();try{localStorage.setItem('ggp_h',JSON.stringify(hist));}catch(e){}}
+function loadHist(){try{const s=localStorage.getItem('ggp_h');if(s)hist=JSON.parse(s);}catch(e){}}
+function clearHist(){hist=[];try{localStorage.removeItem('ggp_h');}catch(e){}renderHist();}
+function renderHist(){
+  const w=document.getElementById('hw'),l=document.getElementById('hlist');
+  if(!hist.length){w.style.display='none';return;}
+  w.style.display='block';
+  l.innerHTML=hist.map(d=>{
+    const fn=d.fullName.replace(/'/g,"\\'"),un=d.username.replace(/'/g,"\\'"),em=d.email.replace(/'/g,"\\'");
+    return`<div class="glass2 hi"><div><div class="hi-name">${d.fullName}</div><div class="hi-user">@${d.username}</div><div class="hi-meta">${d.flag} ${d.region} · ${d.email}</div></div><button class="hi-cp" onclick="clip('${fn}\\n${un}\\n${em}');toast('Copied!')">Copy</button></div>`;
+  }).join('');
+}
+loadHist();renderHist();
+
+/* ── CONFETTI ── */
+const CC=['#2ef8c8','#7c5fff','#f050c8','#ffd454','#22c97a','#60a5fa','#ff6060'];
+function confetti(){for(let i=0;i<35;i++)setTimeout(()=>{const e=document.createElement('div');e.className='cp';const sz=ri(5,11);e.style.cssText=`left:${Math.random()*100}%;width:${sz}px;height:${sz}px;background:${rand(CC)};border-radius:${Math.random()>.5?'50%':'3px'};animation-duration:${(1.1+Math.random()*.7).toFixed(2)}s;`;document.body.appendChild(e);setTimeout(()=>e.remove(),2100);},i*38);}
+
+/* ── INIT ── */
+generate();
+</script>
+<!-- Disclaimer + Footer -->
+<footer class="mt-12 border-t border-white/10 bg-slate-950/80 backdrop-blur-xl">
+  <div class="max-w-7xl mx-auto px-6 py-10">
+    
+    <!-- Disclaimer -->
+    <div class="text-center mb-8">
+      <p class="text-[10px] md:text-xs text-gray-500 leading-relaxed max-w-2xl mx-auto">
+        This tool is for <strong>educational and entertainment purposes only</strong>. 
+        All generated identities are fictional and random. 
+        Do not use for illegal activities, impersonation, or any form of fraud. 
+        The developer is not responsible for any misuse.
+      </p>
+    </div>
+
+    <!-- Copyright & Developer -->
+    <div class="text-center border-t border-white/10 pt-6">
+      <p class="text-gray-400 text-sm">
+        © 2026 Okorma Corporation Ltd. All Rights Reserved.
+      </p>
+      <p class="text-gray-500 text-xs mt-2">
+        Developed by <span class="text-cyan-400">MD ASIF MIAH</span>
+      </p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
